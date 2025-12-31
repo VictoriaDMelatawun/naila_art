@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daftar - Nail Art Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-bg">
+  <div class="auth-container">
+    <div class="auth-header">
+      <img src="assets/nail-icon.png" alt="Nail Art" width="60" />
+      <h2>Buat Akun Baru</h2>
+      <p>Daftar sekarang dan nikmati layanan premium kami!</p>
+    </div>
+    <form id="registerForm">
+      <input type="text" id="nama" placeholder="Nama Lengkap" required />
+      <input type="email" id="regEmail" placeholder="Email" required />
+      <input type="tel" id="no_hp" placeholder="No. HP (opsional)" />
+      <input type="password" id="regPassword" placeholder="Password" required minlength="6" />
+      <button type="submit">Daftar</button>
+    </form>
+    <p class="switch">
+      Sudah punya akun? <a href="login.html">Masuk di sini</a>
+    </p>
+  </div>
+  <script src="js/auth.js"></script>
+</body>
+</html>

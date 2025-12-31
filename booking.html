@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking - Nail Art Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">💅 NailArt Studio</div>
+    <div class="nav-links">
+      <a href="index.html">Beranda</a>
+      <a href="booking.html">Booking</a>
+      <a href="riwayat.html">Riwayat</a>
+      <a href="akun.html">Akun Saya</a>
+      <button id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h2> Pilih Layanan Nail Art</h2>
+      <p>Temukan layanan terbaik untuk kecantikan kuku Anda</p>
+    </div>
+    <div id="servicesList" class="services-grid">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>Memuat layanan...</p>
+      </div>
+    </div>
+
+    <div id="bookingForm" class="booking-form" style="display:none;">
+      <div class="booking-header">
+        <h3> Atur Jadwal Booking</h3>
+        <p>Pilih tanggal dan waktu yang sesuai untuk Anda</p>
+      </div>
+      <input type="hidden" id="selectedServiceId" />
+      <div class="form-group">
+        <label for="tanggal"> Tanggal</label>
+        <input type="date" id="tanggal" required />
+      </div>
+      <div class="form-group">
+        <label for="waktu"> Waktu</label>
+        <input type="time" id="waktu" required />
+      </div>
+      <div class="form-group">
+        <label for="catatan"> Catatan Khusus (Opsional)</label>
+        <textarea id="catatan" placeholder="Tambahkan catatan khusus untuk layanan Anda..."></textarea>
+      </div>
+      <button id="confirmBooking" class="btn-confirm"> Konfirmasi Booking</button>
+    </div>
+  </div>
+
+  <script>
+  
+    function handleImageError(img) {
+      const serviceName = img.alt.toLowerCase();
+      let alternatives = [];
+      
+      // Tentukan alternatif berdasarkan nama layanan
+      if (serviceName.includes('acrylic') || serviceName.includes('full set')) {
+        alternatives = [
+          'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=300&h=200&fit=crop&crop=center&auto=format',
+          'https://via.placeholder.com/300x200/ff4081/ffffff?text=Acrylic+Nails',
+          'assets/nail-icon.png'
+        ];
+      } else if (serviceName.includes('extension') || serviceName.includes('ekstensi')) {
+        alternatives = [
+          'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=300&h=200&fit=crop&crop=center&auto=format',
+          'https://via.placeholder.com/300x200/8e24aa/ffffff?text=Nail+Extension',
+          'assets/nail-icon.png'
+        ];
+      } else {
+        alternatives = [
+          'https://via.placeholder.com/300x200/ff69b4/ffffff?text=Nail+Service',
+          'assets/nail-icon.png'
+        ];
+      }
+      
+   
+      const currentIndex = parseInt(img.dataset.fallbackIndex || '0');
+      if (currentIndex < alternatives.length - 1) {
+        img.dataset.fallbackIndex = (currentIndex + 1).toString();
+        img.src = alternatives[currentIndex + 1];
+      }
+    }
+
+ 
+    async function loadServices() {
+      try {
+        const res = await fetch('get_services.php');
+        const response = await res.json();
+        
+        if (response.success) {
+          const list = document.getElementById('servicesList');
+          list.innerHTML = ''; // Clear loading state
+          
+          response.data.forEach((s, index) => {
+  
+            const imageAlternatives = {
+              manicure: [
+                'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997379/pexels-photo-3997379.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/ff69b4/ffffff?text=Manicure'
+              ],
+              pedicure: [
+                'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997991/pexels-photo-3997991.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/ff1493/ffffff?text=Pedicure'
+              ],
+              nailart: [
+                'https://images.unsplash.com/photo-1632345031435-8727f6897d53?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997982/pexels-photo-3997982.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/ff6b6b/ffffff?text=Nail+Art'
+              ],
+              gel: [
+                'https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997386/pexels-photo-3997386.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/9b59b6/ffffff?text=Gel+Polish'
+              ],
+              french: [
+                'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997990/pexels-photo-3997990.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/dda0dd/ffffff?text=French+Manicure'
+              ],
+              acrylic: [
+                'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997991/pexels-photo-3997991.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/ff4081/ffffff?text=Full+Set+Acrylic'
+              ],
+              extension: [
+                'https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997379/pexels-photo-3997379.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/8e24aa/ffffff?text=Nail+Extension'
+              ],
+              treatment: [
+                'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=300&h=200&fit=crop&crop=center&auto=format',
+                'https://images.pexels.com/photos/3997983/pexels-photo-3997983.jpeg?w=300&h=200&fit=crop&crop=center&auto=compress',
+                'https://via.placeholder.com/300x200/e91e63/ffffff?text=Treatment'
+              ]
+            };
+
+            let serviceImage = 'https://via.placeholder.com/300x200/ff69b4/ffffff?text=Nail+Service'; // default
+            const serviceName = s.nama_layanan.toLowerCase();
+ 
+            console.log('Service name:', s.nama_layanan, 'Lowercase:', serviceName);
+            
+            if (serviceName.includes('acrylic') || serviceName.includes('full set')) {
+              serviceImage = imageAlternatives.acrylic[0];
+              console.log('Using acrylic image for:', s.nama_layanan);
+            } else if (serviceName.includes('extension') || serviceName.includes('ekstensi')) {
+              serviceImage = imageAlternatives.extension[0];
+              console.log('Using extension image for:', s.nama_layanan);
+            } else if (serviceName.includes('manicure') && !serviceName.includes('french')) {
+              serviceImage = imageAlternatives.manicure[0];
+            } else if (serviceName.includes('pedicure')) {
+              serviceImage = imageAlternatives.pedicure[0];
+            } else if (serviceName.includes('nail art') || serviceName.includes('art')) {
+              serviceImage = imageAlternatives.nailart[0];
+            } else if (serviceName.includes('gel') || serviceName.includes('polish')) {
+              serviceImage = imageAlternatives.gel[0];
+            } else if (serviceName.includes('french')) {
+              serviceImage = imageAlternatives.french[0];
+            } else if (serviceName.includes('treatment') || serviceName.includes('perawatan') || serviceName.includes('spa')) {
+              serviceImage = imageAlternatives.treatment[0];
+            }
+            
+            console.log('Final image URL:', serviceImage);
+            
+            const div = document.createElement('div');
+            div.className = 'service-card';
+            div.style.animationDelay = `${index * 0.1}s`;
+            div.innerHTML = `
+              <div class="service-image">
+                <img src="${serviceImage}" alt="${s.nama_layanan}" 
+                     onerror="handleImageError(this)"
+                     loading="lazy">
+              </div>
+              <div class="service-content">
+                <h4>${s.nama_layanan}</h4>
+                <p>${s.deskripsi}</p>
+                <div class="service-price">
+                  <span class="price"><strong>Rp ${parseInt(s.harga).toLocaleString('id-ID')}</strong></span>
+                  <span class="duration">${s.durasi_menit} menit</span>
+                </div>
+                <button onclick="showBookingForm(${s.service_id}, '${s.nama_layanan}')">Pilih Layanan</button>
+              </div>
+            `;
+            list.appendChild(div);
+          });
+        } else {
+          document.getElementById('servicesList').innerHTML = 
+            '<p style="color: red; text-align: center;">Gagal memuat layanan: ' + (response.message || 'Unknown error') + '</p>';
+        }
+      } catch (error) {
+        console.error('Error loading services:', error);
+        document.getElementById('servicesList').innerHTML = 
+          '<p style="color: red; text-align: center;">Gagal memuat layanan. Silakan refresh halaman.</p>';
+      }
+    }
+
+    function showBookingForm(serviceId, serviceName) {
+      document.getElementById('selectedServiceId').value = serviceId;
+      document.getElementById('bookingForm').style.display = 'block';
+      document.querySelector('.booking-header h3').innerHTML = ` Booking: ${serviceName}`;
+      
+      // Set minimum date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tanggal').min = today;
+      
+      // Smooth scroll to booking form
+      document.getElementById('bookingForm').scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+
+    document.getElementById('confirmBooking').addEventListener('click', async () => {
+      const data = {
+        service_id: parseInt(document.getElementById('selectedServiceId').value),
+        tanggal: document.getElementById('tanggal').value,
+        waktu: document.getElementById('waktu').value,
+        catatan: document.getElementById('catatan').value
+      };
+
+      if (!data.tanggal || !data.waktu) {
+        alert('Tanggal dan waktu harus diisi!');
+        return;
+      }
+
+      try {
+        const res = await fetch('bookings.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (res.ok) {
+          alert('Booking berhasil! Cek riwayat untuk detail.');
+          window.location.href = 'riwayat.html';
+        } else {
+          alert(result.message || 'Gagal booking. Silakan coba lagi.');
+        }
+      } catch (error) {
+        console.error('Booking error:', error);
+        alert('Terjadi kesalahan. Silakan coba lagi.');
+      }
+    });
+
+    // Load services when page loads
+    loadServices();
+  </script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

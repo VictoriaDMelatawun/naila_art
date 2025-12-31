@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Riwayat Booking - Nail Art Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">💅 NailArt Studio</div>
+    <div class="nav-links">
+      <a href="index.html">Beranda</a>
+      <a href="booking.html">Booking</a>
+      <a href="riwayat.html">Riwayat</a>
+      <a href="akun.html">Akun Saya</a>
+      <button id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Riwayat Booking Kamu</h2>
+    <div id="riwayatList" class="riwayat-list">
+      <!-- Data akan dimuat di sini -->
+    </div>
+    <p id="noData" style="text-align: center; margin-top: 2rem; color: #888; display: none;">
+      Belum ada riwayat booking.
+    </p>
+  </div>
+
+  <script>
+    // Ambil riwayat booking dari backend
+    async function loadRiwayat() {
+      try {
+        const res = await fetch('bookings.php', {
+          credentials: 'include' // penting untuk kirim session cookie
+        });
+
+        if (res.ok) {
+          const response = await res.json();
+          const list = document.getElementById('riwayatList');
+          const noData = document.getElementById('noData');
+
+          if (!response.success || response.data.length === 0) {
+            noData.style.display = 'block';
+            list.innerHTML = '';
+            return;
+          }
+
+          noData.style.display = 'none';
+          list.innerHTML = response.data.map(b => `
+            <div class="booking-card">
+              <h4>${b.nama_layanan}</h4>
+              <p><strong>Tanggal:</strong> ${new Date(b.tanggal).toLocaleDateString('id-ID')}</p>
+              <p><strong>Waktu:</strong> ${b.waktu}</p>
+              <p><strong>Status:</strong> 
+                <span class="status ${b.status}">${b.status}</span>
+              </p>
+              ${b.catatan ? `<p><strong>Catatan:</strong> ${b.catatan}</p>` : ''}
+              <p><strong>Harga:</strong> Rp ${parseInt(b.harga).toLocaleString('id-ID')}</p>
+              <p><strong>Durasi:</strong> ${b.durasi_menit} menit</p>
+            </div>
+          `).join('');
+        } else {
+          const errorData = await res.json();
+          document.getElementById('riwayatList').innerHTML = 
+            '<p style="color: red; text-align: center;">Gagal memuat riwayat: ' + (errorData.message || 'Unknown error') + '</p>';
+        }
+      } catch (error) {
+        console.error('Error loading riwayat:', error);
+        document.getElementById('riwayatList').innerHTML = 
+          '<p style="color: red; text-align: center;">Terjadi kesalahan. Silakan coba lagi.</p>';
+      }
+    }
+
+    // Jalankan saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', loadRiwayat);
+  </script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

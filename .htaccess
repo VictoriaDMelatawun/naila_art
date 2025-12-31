@@ -1,0 +1,11 @@
+RewriteEngine On
+
+# API routes
+RewriteRule ^api/login$ api/auth.php [L]
+RewriteRule ^api/register$ api/auth.php [L]
+RewriteRule ^api/logout$ api/auth.php [L]
+RewriteRule ^api/check$ api/auth.php [L]
+RewriteRule ^api/services$ api/services.php [L]
+RewriteRule ^api/bookings$ api/bookings.php [L]
+
+DirectoryIndex index.html

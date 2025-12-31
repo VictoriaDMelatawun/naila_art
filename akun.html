@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Akun Saya - Nail Art Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo"> NailArt Studio</div>
+    <div class="nav-links">
+      <a href="index.html">Beranda</a>
+      <a href="booking.html">Booking</a>
+      <a href="riwayat.html">Riwayat</a>
+      <a href="akun.html">Akun Saya</a>
+      <button id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h2>Akun Saya</h2>
+    <div class="auth-container" style="margin: 2rem auto; max-width: 500px;">
+      <div id="userInfo">
+        <h3>Informasi Akun</h3>
+        <div style="text-align: left; margin: 1rem 0;">
+          <p><strong>Nama:</strong> <span id="userName">-</span></p>
+          <p><strong>Email:</strong> <span id="userEmail">-</span></p>
+          <p><strong>No. HP:</strong> <span id="userPhone">-</span></p>
+          <p><strong>Role:</strong> <span id="userRole">-</span></p>
+          <p><strong>Bergabung:</strong> <span id="userJoined">-</span></p>
+        </div>
+        
+        <div style="margin-top: 2rem;">
+          <h4>Statistik Booking</h4>
+          <div style="text-align: left; margin: 1rem 0;">
+            <p><strong>Total Booking:</strong> <span id="totalBookings">0</span></p>
+            <p><strong>Booking Selesai:</strong> <span id="completedBookings">0</span></p>
+            <p><strong>Booking Menunggu:</strong> <span id="pendingBookings">0</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load user information
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('check_auth.php', {
+          credentials: 'include'
+        });
+        
+        const data = await res.json();
+        
+        if (data.authenticated) {
+          document.getElementById('userName').textContent = data.user.nama;
+          document.getElementById('userEmail').textContent = data.user.email;
+          document.getElementById('userPhone').textContent = data.user.no_hp || 'Tidak diisi';
+          document.getElementById('userRole').textContent = data.user.role;
+          
+          // Load booking statistics
+          loadBookingStats();
+        }
+      } catch (error) {
+        console.error('Error loading user info:', error);
+      }
+    }
+
+    // Load booking statistics
+    async function loadBookingStats() {
+      try {
+        const res = await fetch('bookings.php', {
+          credentials: 'include'
+        });
+        
+        if (res.ok) {
+          const response = await res.json();
+          
+          if (response.success) {
+            const bookings = response.data;
+            const total = bookings.length;
+            const completed = bookings.filter(b => b.status === 'selesai').length;
+            const pending = bookings.filter(b => b.status === 'menunggu').length;
+            
+            document.getElementById('totalBookings').textContent = total;
+            document.getElementById('completedBookings').textContent = completed;
+            document.getElementById('pendingBookings').textContent = pending;
+          }
+        }
+      } catch (error) {
+        console.error('Error loading booking stats:', error);
+      }
+    }
+
+    // Load user info when page loads
+    document.addEventListener('DOMContentLoaded', loadUserInfo);
+  </script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
